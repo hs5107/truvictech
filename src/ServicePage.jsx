@@ -19,11 +19,27 @@ const ICONS = {
   mail: "M3 6h18v12H3zM3 7l9 7 9-7",
   file: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   bug: "M9 9h6v8a3 3 0 01-6 0V9zM12 5v4M5 11h4M15 11h4M5 17h4M15 17h4M9 6l-2-2M15 6l2-2",
+  branch: "M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9c0 6-12 3-12 6",
+  box: "M12 2l9 5v10l-9 5-9-5V7l9-5zM3 7l9 5 9-5M12 12v10",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  rocket: "M5 15c-1 1-2 4-2 6 2 0 5-1 6-2M14 4c4 0 6 2 6 6-3 3-5 5-9 7l-4-4c2-4 4-6 7-9zM15 9h.01",
+  sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4",
+  flask: "M9 3h6M10 3v6L4 19a2 2 0 002 2h12a2 2 0 002-2l-6-10V3M7 15h10",
+  layers: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  logs: "M4 6h16M4 12h16M4 18h10",
+  bell: "M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
+  globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  server: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+  trend: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  target: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 11a1 1 0 100 2 1 1 0 000-2",
 };
 const Ic = ({ k }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[k] || ICONS.cloud} /></svg>
 );
 
+const STATUS = { passed: "resolved", running: "inprogress", queued: "new", healthy: "resolved", firing: "new", ok: "resolved", watching: "inprogress", warning: "new", info: "inprogress" };
 const mono = (n) => {
   const w = n.split(" ");
   return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : n.length <= 3 ? n.toUpperCase() : n.slice(0, 2).toUpperCase();
@@ -156,6 +172,12 @@ function Viz({ k, items }) {
         {[70, 82, 64, 90, 56, 40, 34].map((h, i) => <span key={i} style={{ height: h + "%" }} />)}
       </div>
     );
+  if (k === "flow")
+    return (
+      <div className="sp-viz sp-v-flow" aria-hidden="true">
+        {(items || []).map((x, n) => <span key={x}>{x}{n < items.length - 1 && <em> →</em>}</span>)}
+      </div>
+    );
   if (k === "snap")
     return (
       <div className="sp-viz sp-v-snap" aria-hidden="true">
@@ -196,7 +218,7 @@ export default function ServicePage() {
             <div className="sp-console" aria-hidden="true">
               <div className="sp-con-top"><i /><i /><i /><span>{c.title}</span><em><b />Live</em></div>
               {c.rows.map(([a, b]) => (
-                <div className="sp-con-row" key={a}><span>{a}</span><em className={"st-" + b.replace(/\s/g, "").toLowerCase()}>{b}</em></div>
+                <div className="sp-con-row" key={a}><span>{a}</span><em className={"st-" + (STATUS[b.replace(/\s/g, "").toLowerCase()] || b.replace(/\s/g, "").toLowerCase())}>{b}</em></div>
               ))}
               {c.chips.map((x, i) => <div className={"sp-float f" + (i + 1)} key={x}><b>✓</b>{x}</div>)}
             </div>

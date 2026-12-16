@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import HowWeWork from "./HowWeWork.jsx";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import Careers from "./Careers.jsx";
@@ -28,7 +28,7 @@ const SERVICES = [
   { id: "devops", icon: "devops", name: "DevOps", sub: "Ship faster, safer", c: "#0891b2", t: "#e0f6fb",
     d: "Automation and tooling that turn slow, manual releases into a smooth, repeatable delivery flow.",
     b: ["CI/CD pipeline design", "Infrastructure as code", "Kubernetes and container platforms"] },
-  { id: "obs", icon: "obs", name: "Observability", sub: "See inside your systems", c: "#d97706", t: "#fff3dc",
+  { id: "observability", icon: "obs", name: "Observability", sub: "See inside your systems", c: "#d97706", t: "#fff3dc",
     d: "One clear view of how applications and infrastructure behave, so problems are found early.",
     b: ["Unified logs, metrics and traces", "Dashboards and smart alerting", "Faster root-cause analysis"] },
   { id: "sre", icon: "sre", name: "Site Reliability (SRE)", sub: "Reliability by design", c: "#059669", t: "#dcf8ec",
@@ -49,27 +49,89 @@ function TrustBar() {
     </div></div>
   );
 }
+
 function Nav() {
-  const [menu, setMenu] = useState(false);
-  const close = () => setMenu(false);
+  const [open, setOpen] = useState(false);     // mobile menu
+  const [mega, setMega] = useState(false);     // desktop services panel
+  const [mSvc, setMSvc] = useState(false);     // mobile services accordion
+  const [stuck, setStuck] = useState(false);
+  const { pathname } = useLocation();
+  const timer = useRef(null);
+
+  useEffect(() => {
+    const on = () => setStuck(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  useEffect(() => { setOpen(false); setMega(false); setMSvc(false); }, [pathname]);
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") { setMega(false); setOpen(false); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+
+  const show = () => { clearTimeout(timer.current); setMega(true); };
+  const hide = () => { timer.current = setTimeout(() => setMega(false), 140); };
+  const cls = (on) => "nv-link" + (on ? " on" : "");
+
   return (
-    <nav><div className="wrap">
-      <Link to="/" className="logo" onClick={close}><img src="/logo.svg" alt="TruvicTech" className="logo-img" /></Link>
-      <div className={"links" + (menu ? " show" : "")} onClick={close}>
-        <Link to="/">Home</Link>
-        <a href="/#services">Services</a>
-        <a href="/#approach">Approach</a>
-        <a href="/#why">Why us</a>
-        <Link to="/careers">Careers</Link>
-        <Link to="/certifications">Certifications</Link>
-        <a href="/#contact">Contact</a>
-        <Link to="/book" className="btn p sm menu-cta">Book a meeting</Link>
+    <header className={"nv" + (stuck ? " stuck" : "")}>
+      <div className="nv-bar" role="navigation" aria-label="Main">
+        <Link to="/" className="nv-logo" aria-label="TruvicTech home">
+          <img src="/logo.svg" alt="TruvicTech" />
+        </Link>
+
+        <div
+          className={"nv-links" + (open ? " open" : "")}
+          onClick={(e) => { if (e.target.closest("a")) { setOpen(false); setMSvc(false); setMega(false); } }}
+        >
+          <Link to="/" className={cls(pathname === "/")}>Home</Link>
+
+          <div className="nv-dd" onMouseEnter={show} onMouseLeave={hide}>
+            <button
+              type="button"
+              className={cls(pathname.startsWith("/services")) + (mega ? " hot" : "")}
+              aria-expanded={mega || mSvc}
+              onClick={() => (window.innerWidth <= 960 ? setMSvc((v) => !v) : setMega((v) => !v))}
+            >
+              Services
+              <svg viewBox="0 0 24 24" aria-hidden="true" className={"nv-chev" + (mega || mSvc ? " up" : "")}><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+
+            <div className={"nv-mega" + (mega ? " show" : "") + (mSvc ? " mshow" : "")}>
+              <div className="nv-grid">
+                {SERVICES.map((s) => (
+                  <Link key={s.id} to={"/services/" + s.id} className="nv-item" style={{ "--c": s.c, "--t": s.t }}>
+                    <i><Icon k={s.icon} /></i>
+                    <span><b>{s.name}</b><small>{s.sub}</small></span>
+                  </Link>
+                ))}
+              </div>
+              <div className="nv-mfoot">
+                <a href="/#services">View all services →</a>
+                <span>Not sure which one you need? <Link to="/book">Book a free consultation</Link></span>
+              </div>
+            </div>
+          </div>
+
+          <a href="/#approach" className="nv-link">Approach</a>
+          <a href="/#why" className="nv-link">Why us</a>
+          <Link to="/careers" className={cls(pathname === "/careers")}>Careers</Link>
+          <Link to="/certifications" className={cls(pathname === "/certifications")}>Certifications</Link>
+          <a href="/#contact" className="nv-link">Contact</a>
+          <Link to="/book" className="nv-cta nv-cta-m">Book a meeting</Link>
+        </div>
+
+        <Link to="/book" className="nv-cta">
+          Book a meeting
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </Link>
+        <button type="button" className={"nv-burger" + (open ? " x" : "")} aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span /><span /><span />
+        </button>
       </div>
-      <Link to="/book" className="btn p sm talk">Book a meeting</Link>
-      <button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-        <span /><span /><span />
-      </button>
-    </div></nav>
+    </header>
   );
 }
 
