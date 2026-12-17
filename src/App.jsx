@@ -9,6 +9,9 @@ import ScrollReveal from "./ScrollReveal.jsx";
 import BookMeeting from "./BookMeeting.jsx";
 import ServicePage from "./ServicePage";
 import { SERVICES as PAGES } from "./servicesData";
+import { PRODUCT_LIST } from "./productsData";
+import ProductPage from "./ProductPage";
+
 const ICONS = {
   msp: <><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></>,
   mssp: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z M9 12l2 2 4-4"/>,
@@ -50,10 +53,14 @@ function TrustBar() {
   );
 }
 
+/* Replaces your current function Nav() in App.jsx.
+   Needs in App.jsx:  import { useState, useEffect, useRef } from "react";
+                      import { PRODUCT_LIST } from "./productsData";
+   SERVICES and Icon are the ones already in your App.jsx. */
 function Nav() {
-  const [open, setOpen] = useState(false);     // mobile menu
-  const [mega, setMega] = useState(false);     // desktop services panel
-  const [mSvc, setMSvc] = useState(false);     // mobile services accordion
+  const [open, setOpen] = useState(false);   // mobile menu
+  const [mega, setMega] = useState(null);    // desktop panel: "svc" | "prod" | null
+  const [mob, setMob] = useState(null);      // mobile accordion: "svc" | "prod" | null
   const [stuck, setStuck] = useState(false);
   const { pathname } = useLocation();
   const timer = useRef(null);
@@ -64,16 +71,22 @@ function Nav() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => { setOpen(false); setMega(false); setMSvc(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setMega(null); setMob(null); }, [pathname]);
   useEffect(() => {
-    const k = (e) => { if (e.key === "Escape") { setMega(false); setOpen(false); } };
+    const k = (e) => { if (e.key === "Escape") { setMega(null); setOpen(false); } };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
 
-  const show = () => { clearTimeout(timer.current); setMega(true); };
-  const hide = () => { timer.current = setTimeout(() => setMega(false), 140); };
+  const show = (k) => { clearTimeout(timer.current); setMega(k); };
+  const hide = () => { timer.current = setTimeout(() => setMega(null), 140); };
+  const toggle = (k) =>
+    window.innerWidth <= 960 ? setMob((v) => (v === k ? null : k)) : setMega((v) => (v === k ? null : k));
   const cls = (on) => "nv-link" + (on ? " on" : "");
+  const chev = (k) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={"nv-chev" + (mega === k || mob === k ? " up" : "")}><path d="M6 9l6 6 6-6" /></svg>
+  );
+  const panel = (k, extra = "") => "nv-mega" + extra + (mega === k ? " show" : "") + (mob === k ? " mshow" : "");
 
   return (
     <header className={"nv" + (stuck ? " stuck" : "")}>
@@ -84,22 +97,17 @@ function Nav() {
 
         <div
           className={"nv-links" + (open ? " open" : "")}
-          onClick={(e) => { if (e.target.closest("a")) { setOpen(false); setMSvc(false); setMega(false); } }}
+          onClick={(e) => { if (e.target.closest("a")) { setOpen(false); setMob(null); setMega(null); } }}
         >
           <Link to="/" className={cls(pathname === "/")}>Home</Link>
 
-          <div className="nv-dd" onMouseEnter={show} onMouseLeave={hide}>
-            <button
-              type="button"
-              className={cls(pathname.startsWith("/services")) + (mega ? " hot" : "")}
-              aria-expanded={mega || mSvc}
-              onClick={() => (window.innerWidth <= 960 ? setMSvc((v) => !v) : setMega((v) => !v))}
-            >
-              Services
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={"nv-chev" + (mega || mSvc ? " up" : "")}><path d="M6 9l6 6 6-6" /></svg>
+          {/* Services */}
+          <div className="nv-dd" onMouseEnter={() => show("svc")} onMouseLeave={hide}>
+            <button type="button" className={cls(pathname.startsWith("/services")) + (mega === "svc" ? " hot" : "")}
+              aria-expanded={mega === "svc" || mob === "svc"} onClick={() => toggle("svc")}>
+              Services {chev("svc")}
             </button>
-
-            <div className={"nv-mega" + (mega ? " show" : "") + (mSvc ? " mshow" : "")}>
+            <div className={panel("svc")}>
               <div className="nv-grid">
                 {SERVICES.map((s) => (
                   <Link key={s.id} to={"/services/" + s.id} className="nv-item" style={{ "--c": s.c, "--t": s.t }}>
@@ -111,6 +119,28 @@ function Nav() {
               <div className="nv-mfoot">
                 <a href="/#services">View all services →</a>
                 <span>Not sure which one you need? <Link to="/book">Book a free consultation</Link></span>
+              </div>
+            </div>
+          </div>
+
+          {/* Products */}
+          <div className="nv-dd" onMouseEnter={() => show("prod")} onMouseLeave={hide}>
+            <button type="button" className={cls(pathname.startsWith("/products")) + (mega === "prod" ? " hot" : "")}
+              aria-expanded={mega === "prod" || mob === "prod"} onClick={() => toggle("prod")}>
+              Products <em className="nv-new">New</em> {chev("prod")}
+            </button>
+            <div className={panel("prod", " prod")}>
+              <div className="nv-grid">
+                {PRODUCT_LIST.map((p) => (
+                  <Link key={p.slug} to={"/products/" + p.slug} className="nv-item" style={{ "--c": p.color, "--t": p.tint }}>
+                    <i><svg viewBox="0 0 24 24" aria-hidden="true">{p.icon.map((d, n) => <path key={n} d={d} />)}</svg></i>
+                    <span><b>{p.name}</b><small>{p.sub}</small></span>
+                  </Link>
+                ))}
+              </div>
+              <div className="nv-mfoot">
+                <span>Software built by TruvicTech engineers</span>
+                <Link to="/book">Book a demo →</Link>
               </div>
             </div>
           </div>
@@ -305,6 +335,7 @@ export default function App() {
         <Route path="/certifications" element={<Certifications />} />
         <Route path="/book" element={<BookMeeting />} />
         <Route path="/services/:slug" element={<ServicePage />} />
+        <Route path="/products/:slug" element={<ProductPage />} />
         <Route path="*" element={<Home />} />
       </Routes>
       <Footer />
