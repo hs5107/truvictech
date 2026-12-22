@@ -22,15 +22,6 @@ const ICONS = {
 };
 
 const SERVICES = [
-  { id: "msp", icon: "msp", name: "Managed Services (MSP)", sub: "Everyday IT, handled", c: "#2563eb", t: "#eaf1ff",
-    d: "We take over the routine work of running your cloud and IT estate so your team can focus on the business.",
-    b: ["24/7 helpdesk and monitoring", "Patching, backup and cost control", "Multi-cloud administration"] },
-  { id: "mssp", icon: "mssp", name: "Managed Security (MSSP)", sub: "Protection that never sleeps", c: "#e11d48", t: "#ffe9ee",
-    d: "A dedicated security team that hardens your environment and stays on watch around the clock.",
-    b: ["Vulnerability and risk management", "Endpoint and identity protection", "Compliance-ready reporting"] },
-  { id: "devops", icon: "devops", name: "DevOps", sub: "Ship faster, safer", c: "#0891b2", t: "#e0f6fb",
-    d: "Automation and tooling that turn slow, manual releases into a smooth, repeatable delivery flow.",
-    b: ["CI/CD pipeline design", "Infrastructure as code", "Kubernetes and container platforms"] },
   { id: "observability", icon: "obs", name: "Observability", sub: "See inside your systems", c: "#d97706", t: "#fff3dc",
     d: "One clear view of how applications and infrastructure behave, so problems are found early.",
     b: ["Unified logs, metrics and traces", "Dashboards and smart alerting", "Faster root-cause analysis"] },
@@ -40,6 +31,16 @@ const SERVICES = [
   { id: "soc", icon: "soc", name: "Security Operations (SOC)", sub: "Detect. Respond. Recover.", c: "#7c3aed", t: "#f0e8ff",
     d: "Round-the-clock analysts who triage alerts, investigate threats and coordinate the response.",
     b: ["Threat monitoring and triage", "Investigation and forensics", "Playbook-driven response"] },
+  { id: "mssp", icon: "mssp", name: "Managed Security (MSSP)", sub: "Protection that never sleeps", c: "#e11d48", t: "#ffe9ee",
+    d: "A dedicated security team that hardens your environment and stays on watch around the clock.",
+    b: ["Vulnerability and risk management", "Endpoint and identity protection", "Compliance-ready reporting"] },
+  { id: "msp", icon: "msp", name: "Managed Services (MSP)", sub: "Everyday IT, handled", c: "#2563eb", t: "#eaf1ff",
+    d: "We take over the routine work of running your cloud and IT estate so your team can focus on the business.",
+    b: ["24/7 helpdesk and monitoring", "Patching, backup and cost control", "Multi-cloud administration"] },
+  { id: "devops", icon: "devops", name: "DevOps", sub: "Ship faster, safer", c: "#0891b2", t: "#e0f6fb",
+    d: "Automation and tooling that turn slow, manual releases into a smooth, repeatable delivery flow.",
+    b: ["CI/CD pipeline design", "Infrastructure as code", "Kubernetes and container platforms"] },
+  
 ];
 
 const Icon = ({ k }) => <svg viewBox="0 0 24 24">{ICONS[k]}</svg>;
