@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   try { b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); }
   catch { return res.status(400).json({ error: "Invalid request." }); }
 
-  if (b.website) return res.status(200).json({ ok: true }); // honeypot: real people never fill this hidden field
+  
 
   const type = b.type === "careers" ? "careers" : b.type === "contact" ? "contact" : null;
   if (!type) return res.status(400).json({ error: "Invalid request." });
