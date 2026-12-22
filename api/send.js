@@ -9,6 +9,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const one = (s, n = 300) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);   // single-line field
 const many = (s, n = 4000) => String(s ?? "").trim().slice(0, n);                          // message field
 const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+const list = s => String(s ?? "").split(",").map(x => x.trim()).filter(isEmail);
 
 async function brevo(path, body) {
   const r = await fetch(BREVO + path, {
@@ -33,7 +34,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const { BREVO_API_KEY, MAIL_FROM, CONTACT_TO = "info@truvictech.com", CAREERS_TO = "careers@truvictech.com", SEND_CONFIRMATION = "on", BREVO_LIST_ID } = process.env;
-  if (!BREVO_API_KEY || !MAIL_FROM) return res.status(500).json({ error: "Email service is not configured yet." });
+  const contactTo = list(CONTACT_TO), careersTo = list(CAREERS_TO);
+  if (!BREVO_API_KEY || !MAIL_FROM || !contactTo.length || !careersTo.length) return res.status(500).json({ error: "Email service is not configured yet." });
 
   let b;
   try { b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); }
@@ -55,15 +57,15 @@ export default async function handler(req, res) {
   if (type === "contact") {
     const company = one(b.company, 160), service = one(b.service, 120), message = many(b.message);
     msg = {
-      sender, replyTo, to: [{ email: CONTACT_TO, name: "TruvicTech" }],
+      sender, replyTo, to: contactTo.map(e => ({ email: e })),
       subject: `New enquiry${service ? ": " + service : ""} - ${name}`,
       htmlContent: wrap("New website enquiry", rows([["Name", name], ["Email", email], ["Company", company], ["Interested in", service], ["Message", message]])),
       tags: ["website", "contact"],
     };
     confirm = {
-      sender: { name: "TruvicTech", email: MAIL_FROM }, replyTo: { email: CONTACT_TO, name: "TruvicTech" },
+      sender: { name: "TruvicTech", email: MAIL_FROM }, replyTo: { email: contactTo[0], name: "TruvicTech" },
       to: [{ email, name }], subject: "We received your message - TruvicTech",
-      htmlContent: wrap(`Thank you, ${name}`, `<p style="font-size:14px;line-height:1.6;color:#334155">We have received your message and a specialist will reply within one business day.<br><br>TruvicTech Cloud Solutions<br>info@truvictech.com | +91 74039 35555</p>`),
+      htmlContent: wrap(`Thank you, ${name}`, `<p style="font-size:14px;line-height:1.6;color:#334155">We have received your message and our team will contact you within 24 hours.<br><br>TruvicTech Cloud Solutions<br>info@truvictech.com | +91 74039 35555</p>`),
       tags: ["website", "confirmation"],
     };
   } else {
@@ -77,14 +79,14 @@ export default async function handler(req, res) {
       attachment = [{ name: fname, content: r.data }];
     }
     msg = {
-      sender, replyTo, to: [{ email: CAREERS_TO, name: "TruvicTech Careers" }],
+      sender, replyTo, to: careersTo.map(e => ({ email: e })),
       subject: `Job application: ${role || "General"} - ${name}`,
       htmlContent: wrap("New job application", rows([["Name", name], ["Email", email], ["Phone", phone], ["Experience", experience], ["Position", role], ["LinkedIn / portfolio", link], ["Why TruvicTech", why], ["Resume", attachment ? "Attached to this email" : "Not attached"]])),
       tags: ["website", "careers"],
       ...(attachment && { attachment }),
     };
     confirm = {
-      sender: { name: "TruvicTech Careers", email: MAIL_FROM }, replyTo: { email: CAREERS_TO, name: "TruvicTech Careers" },
+      sender: { name: "TruvicTech Careers", email: MAIL_FROM }, replyTo: { email: careersTo[0], name: "TruvicTech Careers" },
       to: [{ email, name }], subject: "We received your application - TruvicTech",
       htmlContent: wrap(`Thank you, ${name}`, `<p style="font-size:14px;line-height:1.6;color:#334155">We have received your application${role ? " for <b>" + esc(role) + "</b>" : ""}. Our team reads every application and we will be in touch soon.<br><br>TruvicTech Cloud Solutions<br>careers@truvictech.com</p>`),
       tags: ["website", "confirmation"],
