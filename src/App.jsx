@@ -260,14 +260,24 @@ function Services() {
     </div></section>
   );
 }
-
-
-
-
-
+async function post(payload) {
+  const r = await fetch("/api/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+}
 function Contact() {
   const [sent, setSent] = useState(false);
-  const submit = e => { e.preventDefault(); setSent(true); };
+    const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const submit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true); setErr("");
+    try { await post({ type: "contact", ...f }); setSent(true); }
+    catch (x) { setErr(x.message); }
+    setBusy(false);
+  };
   return (
     <section id="contact" className="alt"><div className="wrap contact">
       <div>
@@ -296,12 +306,14 @@ function Contact() {
       {sent ? (
         <form><div className="ok"><b>Thank you!</b><span style={{ color: "var(--mut)" }}>We have received your message and will be in touch shortly.</span></div></form>
       ) : (
-        <form onSubmit={submit}>
-          <div className="two"><label>Name<input required placeholder="Your name" /></label><label>Work email<input required type="email" placeholder="you@company.com" /></label></div>
-          <label>Company<input placeholder="Company name" /></label>
-          <label>I'm interested in<select>{["Managed Services (MSP)", "Managed Security (MSSP)", "DevOps", "Observability", "Site Reliability (SRE)", "Security Operations (SOC)"].map(o => <option key={o}>{o}</option>)}</select></label>
-          <label>Message<textarea rows="4" placeholder="Tell us about your project" /></label>
-          <button className="btn p" type="submit">Send message</button>
+          <form onSubmit={submit}>
+          <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true"><input name="website" tabIndex="-1" autoComplete="off" /></div>
+          <div className="two"><label>Name<input name="name" required placeholder="Your name" /></label><label>Work email<input name="email" required type="email" placeholder="you@company.com" /></label></div>
+          <label>Company<input name="company" placeholder="Company name" /></label>
+          <label>I'm interested in<select name="service">{["Observability","Site Reliability (SRE)","Security Operations (SOC)","Managed Security (MSSP)","Managed Services (MSP)", "DevOps"].map(o => <option key={o}>{o}</option>)}</select></label>
+          <label>Message<textarea name="message" rows="4" placeholder="Tell us about your project" /></label>
+          {err && <div role="alert" style={{ color: "#e11d48", fontWeight: 600, fontSize: 14 }}>{err}</div>}
+          <button className="btn p" type="submit" disabled={busy}>{busy ? "Sending…" : "Send message"}</button>
         </form>
       )}
     </div></section>

@@ -1,5 +1,12 @@
 import { useState } from "react";
 
+const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+async function post(payload) {
+  const r = await fetch("/api/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+}
+
 const I = {
   book: <><path d="M2 4h6a4 4 0 014 4v12a3 3 0 00-3-3H2z" /><path d="M22 4h-6a4 4 0 00-4 4v12a3 3 0 013-3h7z" /></>,
   target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,
@@ -41,10 +48,26 @@ const FLOW = [
 export default function Careers() {
   const [dept, setDept] = useState("All");
   const [role, setRole] = useState(JOBS[0].title);
-  const [file, setFile] = useState("");
+    const [file, setFile] = useState(null);
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const list = JOBS.filter(j => dept === "All" || j.dept === dept);
-
+  
+    const submit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    setErr("");
+    if (file && file.size > 3 * 1024 * 1024) { setErr("Your resume is over 3 MB. Please upload a smaller file or paste a link instead."); return; }
+    setBusy(true);
+    try {
+      const resume = file ? { name: file.name, data: await toB64(file) } : null;
+      await post({ type: "careers", ...f, resume });
+      setSent(true);
+    } catch (x) { setErr(x.message); }
+    setBusy(false);
+  };
   const apply = title => {
     setRole(title);
     document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
@@ -109,19 +132,21 @@ export default function Careers() {
         {sent ? (
           <form><div className="ok"><b>Application received!</b><span style={{ color: "var(--mut)" }}>Thank you for your interest in TruvicTech. We will be in touch soon.</span></div></form>
         ) : (
-          <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
-            <div className="two"><label>Full name<input required placeholder="Your name" /></label><label>Email<input required type="email" placeholder="you@email.com" /></label></div>
-            <div className="two"><label>Phone<input type="tel" placeholder="Phone number" /></label><label>Years of experience<input placeholder="e.g. 2 or Fresher" /></label></div>
+                    <form onSubmit={submit}>
+            <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true"><input name="website" tabIndex="-1" autoComplete="off" /></div>
+            <div className="two"><label>Full name<input name="name" required placeholder="Your name" /></label><label>Email<input name="email" required type="email" placeholder="you@email.com" /></label></div>
+            <div className="two"><label>Phone<input name="phone" type="tel" placeholder="Phone number" /></label><label>Years of experience<input name="experience" placeholder="e.g. 2 or Fresher" /></label></div>
             <label>Position
-              <select value={role} onChange={e => setRole(e.target.value)}>
+              <select name="role" value={role} onChange={e => setRole(e.target.value)}>
                 {JOBS.map(j => <option key={j.title}>{j.title}</option>)}
                 <option>Other / General application</option>
               </select>
             </label>
-            <label>LinkedIn or portfolio link<input placeholder="https://" /></label>
-            <label>Resume<input type="file" accept=".pdf,.doc,.docx" onChange={e => setFile(e.target.files[0]?.name || "")} />{file && <span style={{ color: "var(--mut)", fontWeight: 500 }}>Selected: {file}</span>}</label>
-            <label>Why TruvicTech?<textarea rows="3" placeholder="Tell us what excites you about this role" /></label>
-            <button className="btn p" type="submit">Submit application</button>
+            <label>LinkedIn or portfolio link<input name="link" placeholder="https://" /></label>
+            <label>Resume (PDF or Word, up to 3 MB)<input type="file" accept=".pdf,.doc,.docx" onChange={e => setFile(e.target.files[0] || null)} />{file && <span style={{ color: "var(--mut)", fontWeight: 500 }}>Selected: {file.name}</span>}</label>
+            <label>Why TruvicTech?<textarea name="why" rows="3" placeholder="Tell us what excites you about this role" /></label>
+            {err && <div role="alert" style={{ color: "#e11d48", fontWeight: 600, fontSize: 14 }}>{err}</div>}
+            <button className="btn p" type="submit" disabled={busy}>{busy ? "Sending…" : "Submit application"}</button>
           </form>
         )}
       </div></section>
