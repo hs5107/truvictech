@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const SITE_KEY = "6Lcq2E4uAAAAABNQ33E8k8EmZrHuILUccgCXgbCy";
+const SITE_KEY = "6Let4k4uAAAAACRvpGMmVHfJQBU7YiLPtH8LW5dN";
 
 function loadScript() {
   if (window.grecaptcha?.render) return Promise.resolve();
