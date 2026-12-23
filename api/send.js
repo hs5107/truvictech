@@ -59,6 +59,7 @@ export default async function handler(req, res) {
 
   const type = b.type === "careers" ? "careers" : b.type === "contact" ? "contact" : null;
   if (!type) return res.status(400).json({ error: "Invalid request." });
+  if (!(await human(b.captcha))) return res.status(400).json({ error: "Captcha check failed. Please tick the box again." });
 
   const name = one(b.name, 120), email = one(b.email, 200).toLowerCase();
   if (!name) return res.status(400).json({ error: "Please enter your name." });
@@ -77,7 +78,7 @@ export default async function handler(req, res) {
       tags: ["website", "contact"],
     };
     confirm = {
-      sender: { name: "TruvicTech", email: MAIL_FROM }, replyTo: { email: contactTo[0], name: "TruvicTech" },
+      sender: { name: "TruvicTech", email: MAIL_FROM }, replyTo: { email: 'info@truvictech.com', name: "TruvicTech" },
       to: [{ email, name }], subject: "We received your message - TruvicTech",
       htmlContent: wrap(`Thank you, ${name}`, `<p style="font-size:14px;line-height:1.6;color:#334155">We have received your message and our team will contact you within 24 hours.<br><br>TruvicTech Cloud Solutions<br>info@truvictech.com | +91 74039 35555</p>`),
       tags: ["website", "confirmation"],
@@ -100,7 +101,7 @@ export default async function handler(req, res) {
       ...(attachment && { attachment }),
     };
     confirm = {
-      sender: { name: "TruvicTech Careers", email: MAIL_FROM }, replyTo: { email: careersTo[0], name: "TruvicTech Careers" },
+      sender: { name: "TruvicTech Careers", email: MAIL_FROM }, replyTo: { email: 'careers@truvictech.com', name: "TruvicTech Careers" },
       to: [{ email, name }], subject: "We received your application - TruvicTech",
       htmlContent: wrap(`Thank you, ${name}`, `<p style="font-size:14px;line-height:1.6;color:#334155">We have received your application${role ? " for <b>" + esc(role) + "</b>" : ""}. Our team reads every application and we will be in touch soon.<br><br>TruvicTech Cloud Solutions<br>careers@truvictech.com</p>`),
       tags: ["website", "confirmation"],
