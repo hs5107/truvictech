@@ -11,6 +11,7 @@ import ServicePage from "./ServicePage";
 import { SERVICES as PAGES } from "./servicesData";
 import { PRODUCT_LIST } from "./productsData";
 import ProductPage from "./ProductPage";
+import Captcha from "./Captcha.jsx";
 
 const ICONS = {
   msp: <><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></>,
@@ -269,13 +270,16 @@ function Contact() {
   const [sent, setSent] = useState(false);
     const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [token, setToken] = useState("");
+  const [round, setRound] = useState(0);
   const submit = async e => {
     e.preventDefault();
     if (busy) return;
+    if (!token) { setErr("Please tick the I'm not a robot box."); return; }
     const f = Object.fromEntries(new FormData(e.currentTarget));
     setBusy(true); setErr("");
     try { await post({ type: "contact", ...f }); setSent(true); }
-    catch (x) { setErr(x.message); }
+    catch (x) { setErr(x.message); setToken(""); setRound(r => r + 1); }
     setBusy(false);
   };
   return (
@@ -313,6 +317,7 @@ function Contact() {
           <label>I'm interested in<select name="service">{["Observability","Site Reliability (SRE)","Security Operations (SOC)","Managed Security (MSSP)","Managed Services (MSP)", "DevOps"].map(o => <option key={o}>{o}</option>)}</select></label>
           <label>Message<textarea name="message" rows="4" placeholder="Tell us about your project" /></label>
           {err && <div role="alert" style={{ color: "#e11d48", fontWeight: 600, fontSize: 14 }}>{err}</div>}
+          <Captcha key={round} onChange={t => { setToken(t); setErr(""); }} />
           <button className="btn p" type="submit" disabled={busy}>{busy ? "Sending…" : "Send message"}</button>
         </form>
       )}

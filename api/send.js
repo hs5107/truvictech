@@ -10,7 +10,21 @@ const one = (s, n = 300) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slic
 const many = (s, n = 4000) => String(s ?? "").trim().slice(0, n);                          // message field
 const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const list = s => String(s ?? "").split(",").map(x => x.trim()).filter(isEmail);
-
+async function human(token) {
+  if (!token) return false;
+  try {
+    const r = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret: process.env.RECAPTCHA_SECRET, response: String(token) }),
+    });
+    const j = await r.json();
+    if (!j.success) console.error("Captcha failed:", j["error-codes"]);
+    return j.success === true;
+  } catch (e) {
+    console.error("Captcha check error:", e.message);
+    return false;
+  }
+}
 async function brevo(path, body) {
   const r = await fetch(BREVO + path, {
     method: "POST",
@@ -35,7 +49,7 @@ export default async function handler(req, res) {
 
   const { BREVO_API_KEY, MAIL_FROM, CONTACT_TO = "info@truvictech.com", CAREERS_TO = "careers@truvictech.com", SEND_CONFIRMATION = "on", BREVO_LIST_ID } = process.env;
   const contactTo = list(CONTACT_TO), careersTo = list(CAREERS_TO);
-  if (!BREVO_API_KEY || !MAIL_FROM || !contactTo.length || !careersTo.length) return res.status(500).json({ error: "Email service is not configured yet." });
+    if (!BREVO_API_KEY || !MAIL_FROM || !contactTo.length || !careersTo.length || !process.env.RECAPTCHA_SECRET) return res.status(500).json({ error: "Email service is not configured yet." });
 
   let b;
   try { b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); }
