@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Captcha from "./Captcha.jsx";
 
 const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
 async function post(payload) {
@@ -52,11 +53,14 @@ export default function Careers() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [token, setToken] = useState("");
+  const [round, setRound] = useState(0);
   const list = JOBS.filter(j => dept === "All" || j.dept === dept);
   
     const submit = async e => {
     e.preventDefault();
     if (busy) return;
+    if (!token) { setErr("Please tick the I'm not a robot box."); return; }
     const f = Object.fromEntries(new FormData(e.currentTarget));
     setErr("");
     if (file && file.size > 3 * 1024 * 1024) { setErr("Your resume is over 3 MB. Please upload a smaller file or paste a link instead."); return; }
@@ -65,7 +69,7 @@ export default function Careers() {
       const resume = file ? { name: file.name, data: await toB64(file) } : null;
             await post({ type: "careers", ...f, resume, captcha: token });
       setSent(true);
-    } catch (x) { setErr(x.message); }
+    } catch (x) { setErr(x.message); setToken(""); setRound(r => r + 1); }
     setBusy(false);
   };
   const apply = title => {
@@ -146,6 +150,7 @@ export default function Careers() {
             <label>Resume (PDF or Word, up to 3 MB)<input type="file" accept=".pdf,.doc,.docx" onChange={e => setFile(e.target.files[0] || null)} />{file && <span style={{ color: "var(--mut)", fontWeight: 500 }}>Selected: {file.name}</span>}</label>
             <label>Why TruvicTech?<textarea name="why" rows="3" placeholder="Tell us what excites you about this role" /></label>
             {err && <div role="alert" style={{ color: "#e11d48", fontWeight: 600, fontSize: 14 }}>{err}</div>}
+            <Captcha key={round} onChange={t => { setToken(t); setErr(""); }} />
             <button className="btn p" type="submit" disabled={busy}>{busy ? "Sending…" : "Submit application"}</button>
           </form>
         )}
