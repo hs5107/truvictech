@@ -278,7 +278,7 @@ function Contact() {
     if (!token) { setErr("Please tick the I'm not a robot box."); return; }
     const f = Object.fromEntries(new FormData(e.currentTarget));
     setBusy(true); setErr("");
-    try { await post({ type: "contact", ...f }); setSent(true); }
+    try { await post({ type: "contact", ...f, captcha: token }); setSent(true); }
     catch (x) { setErr(x.message); setToken(""); setRound(r => r + 1); }
     setBusy(false);
   };

@@ -63,7 +63,7 @@ export default function Careers() {
     setBusy(true);
     try {
       const resume = file ? { name: file.name, data: await toB64(file) } : null;
-      await post({ type: "careers", ...f, resume });
+            await post({ type: "careers", ...f, resume, captcha: token });
       setSent(true);
     } catch (x) { setErr(x.message); }
     setBusy(false);
