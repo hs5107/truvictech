@@ -41,8 +41,11 @@ const rows = list =>
     `<tr><td style="padding:6px 16px 6px 0;color:#51607a;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(v).replace(/\n/g, "<br>")}</td></tr>`
   ).join("") + `</table>`;
 
-const wrap = (title, inner) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="margin:0 0 14px;color:#0b1230">${esc(title)}</h2>${inner}</div>`;
+const wrap = (title, inner) => {
+  const preview = (esc(title) + (title.endsWith("!") ? " " : ". ") + inner).replace(/<\/?b>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 150).replace(/&[^;\s]*$/, "");
+  return `<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#ffffff;opacity:0">${preview}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>` +
+    `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="margin:0 0 14px;color:#0b1230">${esc(title)}</h2>${inner}</div>`;
+};
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
