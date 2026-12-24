@@ -1254,7 +1254,8 @@ section>.wrap::before{content:"";position:absolute;left:-40px;right:-40px;top:-9
   .ct-strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
   .ct-fimg{transform:none}
 }
-/* logos in the moving tools strip */
+
+
 .sp-tool{gap:16px;padding:14px 28px 14px 16px;border-radius:20px}
 .sp-tool span{font-size:19px}
 .sp-tool i{width:64px;height:64px;border-radius:16px;font-size:18px}
