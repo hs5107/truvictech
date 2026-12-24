@@ -193,6 +193,27 @@ function Viz({ k, items }) {
   return null;
 }
 
+/* logos for the moving tools strip: name in small letters -> file in public/logos */
+const TOOL_LOGOS = {
+  "aws": "aws", "microsoft azure": "azure", "google cloud": "google-cloud", "microsoft 365": "microsoft-365",
+  "google workspace": "google-workspace", "vmware": "vmware", "veeam": "veeam", "cisco": "cisco", "fortinet": "fortinet",
+  "intune": "microsoft-intune", "microsoft defender": "microsoft-defender", "crowdstrike": "crowdstrike",
+  "sentinelone": "sentinelone", "splunk": "splunk", "microsoft sentinel": "microsoft-sentinel", "palo alto": "palo-alto",
+  "okta": "okta", "wiz": "wiz", "tenable": "tenable", "github": "github", "gitlab": "gitlab", "jenkins": "jenkins",
+  "docker": "docker", "kubernetes": "kubernetes", "terraform": "terraform", "ansible": "ansible", "helm": "helm",
+  "grafana": "grafana", "prometheus": "prometheus", "datadog": "datadog", "dynatrace": "dynatrace", "new relic": "new-relic",
+  "elastic": "elastic", "opentelemetry": "opentelemetry", "loki": "loki", "jaeger": "jaeger", "pagerduty": "pagerduty",
+  "aws cloudwatch": "aws-cloudwatch", "gremlin": "gremlin", "k6": "k6", "statuspage": "statuspage", "slack": "slack",
+  "palo alto cortex": "cortex-xsoar", "wazuh": "wazuh", "recorded future": "recorded-future", "elastic security": "elastic",
+  "mitre att&ck": "mitre-attack", "aws guardduty": "aws-guardduty",
+};
+function ToolLogo({ name }) {
+  const [bad, setBad] = useState(false);
+  const file = TOOL_LOGOS[name.toLowerCase()];
+  if (!file || bad) return <i>{mono(name)}</i>;
+  return <i className="lg"><img src={"/logos/" + file + ".svg"} alt="" onError={() => setBad(true)} /></i>;
+}
+
 export default function ServicePage() {
   const { slug } = useParams();
   const s = SERVICES[slug];
@@ -336,7 +357,7 @@ export default function ServicePage() {
                 {[0, 1].map((d) =>
                   (r ? [...s.tools].reverse() : s.tools).map((t, i) => (
                     <div className={"sp-tool k" + ((i + r * 2) % 5)} key={d + t} aria-hidden={d ? "true" : undefined}>
-                      <i>{mono(t)}</i>
+                      <ToolLogo name={t} />
                       <span>{t}</span>
                     </div>
                   ))

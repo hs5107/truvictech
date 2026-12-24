@@ -1254,3 +1254,16 @@ section>.wrap::before{content:"";position:absolute;left:-40px;right:-40px;top:-9
   .ct-strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
   .ct-fimg{transform:none}
 }
+/* logos in the moving tools strip */
+.sp-tool{gap:16px;padding:14px 28px 14px 16px;border-radius:20px}
+.sp-tool span{font-size:19px}
+.sp-tool i{width:64px;height:64px;border-radius:16px;font-size:18px}
+.sp-tool i.lg{width:auto;min-width:64px;height:64px;padding:0 11px;background:#fff}
+.sp-tool i.lg img{display:block;height:44px;width:auto;max-width:120px;object-fit:contain}
+@media(max-width:620px){
+  .sp-tool{gap:12px;padding:11px 20px 11px 12px}
+  .sp-tool span{font-size:16px}
+  .sp-tool i{width:52px;height:52px;font-size:15px}
+  .sp-tool i.lg{width:auto;min-width:52px;height:52px;padding:0 9px}
+  .sp-tool i.lg img{height:34px;max-width:96px}
+}
