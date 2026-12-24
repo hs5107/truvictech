@@ -334,7 +334,7 @@ export const SERVICES = {
       { t: "Less alert noise", d: "Fewer pointless pages and more signals that matter." },
       { t: "One shared view", d: "Engineers and leadership look at the same facts." },
     ],
-    tools: ["Dynatrace", "splunk","Grafana", "Prometheus", "Datadog", "New Relic", "Elastic", "OpenTelemetry", "Loki", "Jaeger", "PagerDuty", "AWS CloudWatch"],
+    tools: ["Dynatrace", "Splunk","Grafana", "Prometheus", "Datadog", "New Relic", "Elastic", "OpenTelemetry", "Loki", "Jaeger", "PagerDuty", "AWS CloudWatch"],
     faq: [
       { q: "What is the difference between monitoring and observability?", a: "Monitoring tells you that something is wrong. Observability gives you enough connected data, through metrics, logs and traces, to work out why." },
       { q: "Can you use our existing tools?", a: "Yes. We start with what you have, fill the gaps, and only suggest changes where they clearly help." },
