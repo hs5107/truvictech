@@ -325,20 +325,59 @@ function Contact() {
   );
 }
 
+/* paste your page links between the quotes */
+const SOCIAL = [
+  { name: "Instagram", url: "", c: "linear-gradient(135deg,#f59e0b,#e11d48 55%,#9333ea)",
+    icon: <><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></> },
+  { name: "YouTube", url: "", c: "linear-gradient(135deg,#ff4b4b,#dc0000)",
+    icon: <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9l5 3-5 3z" fill="currentColor" /></> },
+  { name: "LinkedIn", url: "", c: "linear-gradient(135deg,#2f8be6,#0a66c2)",
+    icon: <><path d="M5 10v9M10 19v-9M10 14.5c0-2.6 1.6-4.3 4.2-4.3S18.5 12 18.5 14.5V19" /><path d="M5 5.5h.01" strokeWidth="3" /></> },
+];
+
 function Footer() {
   return (
-    <footer><div className="wrap">
-      <div className="fg">
-        <div><div className="logo">TruvicTech</div><p style={{ maxWidth: 300, margin: 0 }}>Managed cloud, security and reliability services for growing businesses.</p></div>
-        <div><h5>Services</h5><a href="#msp">MSP</a><a href="#mssp">MSSP</a><a href="#devops">DevOps</a></div>
-        <div><h5>&nbsp;</h5><a href="#obs">Observability</a><a href="#sre">SRE</a><a href="#soc">SOC</a></div>
-        <div><h5>Company</h5><a href="#approach">Approach</a><a href="#why">Why us</a><Link to="/careers">Careers</Link><Link to="/certifications">Certifications</Link><a href="#contact">Contact</a></div>
+    <footer className="ft"><div className="wrap">
+      <div className="ft-grid">
+        <div className="ft-brand">
+          <Link to="/" className="ft-logo" aria-label="TruvicTech home"><img src="/logo.svg" alt="TruvicTech" /></Link>
+          <p>Managed cloud, security and reliability services for growing businesses.</p>
+          <div className="ft-social">
+            {SOCIAL.map(s => (
+              <a key={s.name} href={s.url || undefined} target="_blank" rel="noopener noreferrer" aria-label={"TruvicTech on " + s.name} title={s.name} style={{ "--s": s.c }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">{s.icon}</svg>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h5>Services</h5>
+          {SERVICES.map(s => <Link key={s.id} to={"/services/" + s.id}>{s.name}</Link>)}
+        </div>
+        <div>
+          <h5>Products</h5>
+          {PRODUCT_LIST.map(p => <Link key={p.slug} to={"/products/" + p.slug}>{p.name}</Link>)}
+        </div>
+        <div>
+          <h5>Company</h5>
+          <a href="/#approach">Approach</a>
+          <a href="/#why">Why us</a>
+          <Link to="/careers">Careers</Link>
+          <Link to="/certifications">Certifications</Link>
+          <Link to="/book">Book a meeting</Link>
+        </div>
+        <div>
+          <h5>Contact</h5>
+          <a href="mailto:info@truvictech.com">info@truvictech.com</a>
+          <a href="mailto:careers@truvictech.com">careers@truvictech.com</a>
+          <a href="tel:+917403935555">+91 74039 35555</a>
+          <a href="/#contact" className="ft-btn">Send a message</a>
+        </div>
       </div>
-      <div className="copy"><span>© {new Date().getFullYear()} TruvicTech. All rights reserved.</span><span>Privacy · Terms</span></div>
+      <div className="ft-end"><span>© {new Date().getFullYear()} TruvicTech. All rights reserved.</span><span>Privacy · Terms</span></div>
     </div></footer>
   );
 }
-
 export default function App() {
   return (
     <>
