@@ -1306,3 +1306,7 @@ footer .ft-btn:hover{background:#2563eb;border-color:#2563eb}
   .nv-new{display:none}
   .nv-cta{padding-left:14px;padding-right:14px;font-size:13.5px;white-space:nowrap}
 }
+/* no blue flash or text selection when clicking */
+a,button,[role="button"],label,summary{-webkit-tap-highlight-color:transparent}
+.btn,.nv-link,.nv-cta,.nv-burger,.nv-item,.px-tab,.ft-btn,.ft-social a,button{-webkit-user-select:none;user-select:none}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
