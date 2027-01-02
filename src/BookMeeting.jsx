@@ -64,7 +64,9 @@ export default function BookMeeting() {
       <section className="bk-after"><div className="wrap">
         <div className="bk-steps">
           {STEPS.map(([t, d], i) => (
-            <div className="bk-step" key={t}><b>0{i + 1}</b><div><h4>{t}</h4><p>{d}</p></div></div>
+                        i === 0
+              ? <a href="#schedule" className="bk-step bk-go" key={t}><b>01</b><div><h4>{t} <span>↑</span></h4><p>{d}</p></div></a>
+              : <div className="bk-step" key={t}><b>0{i + 1}</b><div><h4>{t}</h4><p>{d}</p></div></div>
           ))}
         </div>
       </div></section>
