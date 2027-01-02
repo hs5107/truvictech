@@ -224,14 +224,6 @@ function Hero() {
   );
 }
 
-function Tech() {
-  return (
-    <div className="tech"><div className="wrap">
-      <small>Platforms we work with</small>
-      {["AWS", "Microsoft Azure", "Google Cloud", "Kubernetes", "Terraform", "Splunk"].map(t => <span key={t}>{t}</span>)}
-    </div></div>
-  );
-}
 
 function Card({ s }) {
   const hasPage = !!PAGES[s.id];            // true only for services that have a page

@@ -1331,3 +1331,9 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .bk-go h4{color:var(--blue)}
 .bk-go:hover{transform:translateY(-4px);border-color:#93b4ff;box-shadow:0 22px 40px -24px rgba(37,99,235,.6)}
 .bk-go:hover h4{text-decoration:underline}
+
+/* platform logos on the home page */
+.tech .wrap{gap:26px 52px}
+.tech img{display:block;height:48px;width:auto;max-width:120px;object-fit:contain;transition:transform .25s}
+.tech img:hover{transform:translateY(-3px) scale(1.06)}
+@media(max-width:620px){.tech .wrap{gap:22px 34px}.tech small{width:100%;text-align:center}.tech img{height:38px;max-width:92px}}
