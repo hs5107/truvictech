@@ -224,7 +224,15 @@ function Hero() {
   );
 }
 
-
+function Tech() {
+  const logos = [["AWS", "aws"], ["Microsoft Azure", "azure"], ["Google Cloud", "google-cloud"], ["Kubernetes", "kubernetes"], ["Terraform", "terraform"], ["Splunk", "splunk"]];
+  return (
+    <div className="tech"><div className="wrap">
+      <small>Platforms we work with</small>
+      {logos.map(([name, file]) => <img key={name} src={"/logos/" + file + ".svg"} alt={name} title={name} />)}
+    </div></div>
+  );
+}
 function Card({ s }) {
   const hasPage = !!PAGES[s.id];            // true only for services that have a page
   return (
