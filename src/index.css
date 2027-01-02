@@ -1310,3 +1310,18 @@ footer .ft-btn:hover{background:#2563eb;border-color:#2563eb}
 a,button,[role="button"],label,summary{-webkit-tap-highlight-color:transparent}
 .btn,.nv-link,.nv-cta,.nv-burger,.nv-item,.px-tab,.ft-btn,.ft-social a,button{-webkit-user-select:none;user-select:none}
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
+
+/* book a meeting: calendar first */
+.bk-hero{padding:34px 0 26px}
+.bk-hero h1{margin:0 auto 10px;font-size:clamp(28px,3.6vw,44px)}
+.bk-hero .lead{margin:0 auto;font-size:17px}
+.bk-first{padding-top:34px}
+.bk-after{padding-top:56px;padding-bottom:72px}
+.bk-side{padding:28px;border-radius:24px}
+@media(max-width:980px){
+  .bk-hero{padding:22px 0 16px}
+  .bk-hero .lead{font-size:15px}
+  .bk-first{padding-top:18px}
+  .bk-cal{order:-1}
+  .bk-grid{gap:28px}
+}

@@ -29,21 +29,12 @@ const TOPICS = [
 export default function BookMeeting() {
   return (
     <>
-      <header className="pg-hero"><div className="wrap">
-        <span className="eyebrow"><b />Free consultation</span>
+      <header className="pg-hero bk-hero"><div className="wrap">
         <h1>Book a meeting with <em>our experts</em></h1>
-        <p className="lead">Choose a time that works for you. You will get an instant confirmation with a video-call link, and a reminder before we meet.</p>
+        <p className="lead">Pick a time below. You will get an instant confirmation with a video-call link.</p>
       </div></header>
 
-      <section style={{ paddingTop: 40 }}><div className="wrap">
-        <div className="bk-steps">
-          {STEPS.map(([t, d], i) => (
-            <div className="bk-step" key={t}><b>0{i + 1}</b><div><h4>{t}</h4><p>{d}</p></div></div>
-          ))}
-        </div>
-      </div></section>
-
-      <section className="alt" id="schedule"><div className="wrap bk-grid">
+      <section className="alt bk-first" id="schedule"><div className="wrap bk-grid">
         <aside className="bk-side">
           <span className="tag">What we can cover</span>
           <h2>Let's plan your cloud journey together</h2>
@@ -58,16 +49,23 @@ export default function BookMeeting() {
         <div className="bk-cal">
           {ready ? (
             <>
-              <iframe title="Book a meeting with TruvicTech" src={embedUrl} loading="lazy" />
+              <iframe title="Book a meeting with TruvicTech" src={embedUrl} />
               <a className="bk-alt" href={BOOKING_URL} target="_blank" rel="noreferrer">Calendar not loading? Open the booking page in a new tab →</a>
             </>
           ) : (
             <div className="bk-empty">
-              <div className="bk-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></div>
               <h3>Booking calendar goes here</h3>
-              <p>Open <code>src/BookMeeting.jsx</code> and replace <code>PASTE_YOUR_BOOKING_LINK_HERE</code> with your Cal.com or Calendly link.</p>
+              <p>Open <code>src/BookMeeting.jsx</code> and add your Cal.com or Calendly link.</p>
             </div>
           )}
+        </div>
+      </div></section>
+
+      <section className="bk-after"><div className="wrap">
+        <div className="bk-steps">
+          {STEPS.map(([t, d], i) => (
+            <div className="bk-step" key={t}><b>0{i + 1}</b><div><h4>{t}</h4><p>{d}</p></div></div>
+          ))}
         </div>
       </div></section>
     </>
